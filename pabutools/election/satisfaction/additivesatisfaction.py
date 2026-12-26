@@ -611,7 +611,7 @@ def effort_sat_func(
         Numeric
             The effort satisfaction.
     """
-    denominator = sum(1 for b in profile if project in b)
+    denominator = sum(profile.multiplicity(b) for b in profile if project in b)
     if denominator:
         return int(project in ballot) * frac(project.cost, denominator)
     return 0

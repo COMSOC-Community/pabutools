@@ -364,6 +364,24 @@ class TestSatisfaction(TestCase):
         assert sat_profile[1].sat(projects[2:]) == 0
         assert sat_profile[2].sat(projects) == 0
 
+    def test_effort_sat_multiprofile(self):
+        p1, p2, p3 = Project("p1", 12), Project("p2", 6), Project("p3", 7)
+        instance = Instance([p1, p2, p3], budget_limit=25)
+        profile = ApprovalProfile(
+            [ApprovalBallot([p1])] * 2
+            + [ApprovalBallot([p1, p2])]
+            + [ApprovalBallot()] * 3,
+            instance=instance,
+        )
+        for representation in (profile, profile.as_multiprofile()):
+            with self.subTest(profile_type=type(representation).__name__):
+                sat_profile = representation.as_sat_profile(Effort_Sat)
+                for sat in sat_profile:
+                    assert sat.sat_project(p1) == (4 if p1 in sat.ballot else 0)
+                    assert sat.sat_project(p2) == (6 if p2 in sat.ballot else 0)
+                    assert sat.sat_project(p3) == 0
+                assert sat_profile.total_satisfaction([p1, p2, p3]) == 18
+
     def test_cardinal_sat(self):
         projects = [
             Project("p1", 8),
